@@ -16,19 +16,23 @@ public class CreditoService {
     @Autowired
     private CreditoRepository repository;
 
-    // Method 1: Search by NFS-e (Returns List)
+    @Autowired
+    private NotificacaoProducer notificacaoProducer;
+
     @Transactional(readOnly = true)
     public List<CreditoDTO> buscarPorNfse(String numeroNfse) {
-        List<Credito> creditos = repository.findByNumeroNfse(numeroNfse);
+        notificacaoProducer.enviarMensagemConsulta("NFS-e", numeroNfse);
 
+        List<Credito> creditos = repository.findByNumeroNfse(numeroNfse);
         return creditos.stream()
                 .map(CreditoDTO::new)
                 .collect(Collectors.toList());
     }
 
-    // Method 2: Search by Credit Number (Returns 1 item or error)
     @Transactional(readOnly = true)
     public CreditoDTO buscarPorNumeroCredito(String numeroCredito) {
+        notificacaoProducer.enviarMensagemConsulta("CREDITO", numeroCredito);
+
         Credito credito = repository.findByNumeroCredito(numeroCredito)
                 .orElseThrow(() -> new RuntimeException("Crédito não encontrado: " + numeroCredito));
 

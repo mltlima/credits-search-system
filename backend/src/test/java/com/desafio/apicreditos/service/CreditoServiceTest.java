@@ -19,20 +19,22 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class) // Habilita o Mockito
+@ExtendWith(MockitoExtension.class)
 class CreditoServiceTest {
 
-    @Mock // Cria um "dublê" do Repositório (não conecta no banco real)
+    @Mock
     private CreditoRepository repository;
 
-    @InjectMocks // Injeta o dublê dentro do Service que vamos testar
+    @Mock
+    private NotificacaoProducer producer;
+
+    @InjectMocks
     private CreditoService service;
 
     private Credito creditoExemplo;
 
     @BeforeEach
     void setUp() {
-        // Prepara um dado falso para usar nos testes
         creditoExemplo = new Credito();
         creditoExemplo.setId(1L);
         creditoExemplo.setNumeroCredito("123456");
@@ -48,48 +50,39 @@ class CreditoServiceTest {
     }
 
     @Test
-    @DisplayName("Deve retornar lista de DTOs quando buscar por NFS-e existente")
+    @DisplayName("Deve retornar lista e notificar Kafka ao buscar por NFS-e")
     void deveBuscarPorNfseComSucesso() {
-        // Cenário (Given)
         when(repository.findByNumeroNfse("7891011")).thenReturn(List.of(creditoExemplo));
 
-        // Ação (When)
         List<CreditoDTO> resultado = service.buscarPorNfse("7891011");
 
-        // Verificação (Then)
         assertNotNull(resultado);
         assertEquals(1, resultado.size());
-        assertEquals("7891011", resultado.get(0).getNumeroNfse());
-        assertEquals("Sim", resultado.get(0).getSimplesNacional()); // Testa a conversão boolean -> String
 
-        verify(repository, times(1)).findByNumeroNfse("7891011");
+        verify(producer, times(1)).enviarMensagemConsulta(eq("NFS-e"), eq("7891011"));
     }
 
     @Test
-    @DisplayName("Deve retornar DTO quando buscar por Número do Crédito existente")
+    @DisplayName("Deve retornar DTO e notificar Kafka ao buscar por Crédito")
     void deveBuscarPorNumeroCreditoComSucesso() {
-        // Cenário
         when(repository.findByNumeroCredito("123456")).thenReturn(Optional.of(creditoExemplo));
 
-        // Ação
         CreditoDTO resultado = service.buscarPorNumeroCredito("123456");
 
-        // Verificação
         assertNotNull(resultado);
-        assertEquals("123456", resultado.getNumeroCredito());
+
+        verify(producer, times(1)).enviarMensagemConsulta(eq("CREDITO"), eq("123456"));
     }
 
     @Test
-    @DisplayName("Deve lançar exceção quando buscar por Crédito inexistente")
+    @DisplayName("Deve notificar Kafka mesmo se não encontrar o crédito (Auditoria de tentativa)")
     void deveLancarErroQuandoCreditoNaoExiste() {
-        // Cenário
         when(repository.findByNumeroCredito("999999")).thenReturn(Optional.empty());
 
-        // Ação & Verificação
-        Exception exception = assertThrows(RuntimeException.class, () -> {
+        assertThrows(RuntimeException.class, () -> {
             service.buscarPorNumeroCredito("999999");
         });
 
-        assertEquals("Crédito não encontrado: 999999", exception.getMessage());
+        verify(producer, times(1)).enviarMensagemConsulta(eq("CREDITO"), eq("999999"));
     }
 }

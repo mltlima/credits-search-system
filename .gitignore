@@ -3,6 +3,7 @@ target/
 *.class
 *.jar
 *.war
+!maven-wrapper.jar
 
 # Angular / Node
 node_modules/
