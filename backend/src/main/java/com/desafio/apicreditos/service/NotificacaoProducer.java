@@ -3,10 +3,13 @@ package com.desafio.apicreditos.service;
 import com.desafio.apicreditos.dto.NotificacaoEvent;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class NotificacaoProducer {
 
@@ -16,7 +19,8 @@ public class NotificacaoProducer {
     @Autowired
     private ObjectMapper objectMapper;
 
-    private static final String TOPICO = "consultas-realizadas";
+    @Value("${app.kafka.topic.consultas:consultas-realizadas}")
+    private String topico;
 
     public void enviarMensagemConsulta(String tipoConsulta, String valorPesquisado) {
         try {
@@ -27,12 +31,12 @@ public class NotificacaoProducer {
 
             String jsonMensagem = objectMapper.writeValueAsString(evento);
 
-            kafkaTemplate.send(TOPICO, jsonMensagem);
+            kafkaTemplate.send(topico, jsonMensagem);
 
-            System.out.println("📣 JSON KAFKA ENVIADO: " + jsonMensagem);
+            log.info("Evento de auditoria enviado para o tópico [{}]: {}", topico, jsonMensagem);
 
         } catch (JsonProcessingException e) {
-            System.err.println("❌ Erro ao converter mensagem para JSON: " + e.getMessage());
+            log.error("Falha ao serializar evento de auditoria para JSON", e);
         }
     }
 }
