@@ -63,6 +63,20 @@ class CreditoServiceTest {
     }
 
     @Test
+    @DisplayName("Deve retornar lista vazia mas ainda notificar Kafka")
+    void deveBuscarPorNfseRetornandoVazio() {
+        when(repository.findByNumeroNfse("000"))
+                .thenReturn(List.of());
+
+        List<CreditoDTO> resultado = service.buscarPorNfse("000");
+
+        assertNotNull(resultado);
+        assertTrue(resultado.isEmpty());
+
+        verify(producer).enviarMensagemConsulta(eq("NFS-e"), eq("000"));
+    }
+
+    @Test
     @DisplayName("Deve retornar DTO e notificar Kafka ao buscar por Crédito")
     void deveBuscarPorNumeroCreditoComSucesso() {
         when(repository.findByNumeroCredito("123456")).thenReturn(Optional.of(creditoExemplo));

@@ -3,7 +3,7 @@ package com.desafio.apicreditos.service;
 import com.desafio.apicreditos.domain.Credito;
 import com.desafio.apicreditos.dto.CreditoDTO;
 import com.desafio.apicreditos.repository.CreditoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,11 +13,13 @@ import java.util.stream.Collectors;
 @Service
 public class CreditoService {
 
-    @Autowired
-    private CreditoRepository repository;
+    private final CreditoRepository repository;
+    private final NotificacaoProducer notificacaoProducer;
 
-    @Autowired
-    private NotificacaoProducer notificacaoProducer;
+    public CreditoService(CreditoRepository repository, NotificacaoProducer notificacaoProducer) {
+        this.repository = repository;
+        this.notificacaoProducer = notificacaoProducer;
+    }
 
     @Transactional(readOnly = true)
     public List<CreditoDTO> buscarPorNfse(String numeroNfse) {
@@ -34,7 +36,7 @@ public class CreditoService {
         notificacaoProducer.enviarMensagemConsulta("CREDITO", numeroCredito);
 
         Credito credito = repository.findByNumeroCredito(numeroCredito)
-                .orElseThrow(() -> new RuntimeException("Crédito não encontrado: " + numeroCredito));
+                .orElseThrow(() -> new EntityNotFoundException("Crédito não encontrado: " + numeroCredito));
 
         return new CreditoDTO(credito);
     }

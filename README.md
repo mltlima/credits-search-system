@@ -74,14 +74,21 @@ O repositório opera no modelo _monorepo_ organizado da seguinte forma:
    Abra o seu navegador e acesse:
    👉 **http://localhost:4200**
 
+### Testes automatizados
+
+- **Backend**: `cd backend && ./mvnw clean test`
+- **Frontend**: `cd frontend && npm run test:ci`
+
 ---
 
 ## 🔌 Endpoints da API
 
 A API Backend estará rodando na porta `8080`, acessível apenas internamente pelo Frontend ou via ferramentas como Postman/Insomnia:
 
+- **POST** `/api/creditos/consulta`
+  - _Descrição:_ Executa a consulta validada por DTO (ex.: `{ "numeroNfse": "7891011" }`). Permite evoluir as regras de Bean Validation para futuros filtros.
 - **GET** `/api/creditos/{numeroNfse}`
-  - _Descrição:_ Retorna lista de créditos atrelados a uma NFS-e.
+  - _Descrição:_ Endpoint legado para consulta direta por NFS-e.
 - **GET** `/api/creditos/credito/{numeroCredito}`
   - _Descrição:_ Retorna detalhes de um crédito específico.
 

@@ -43,8 +43,9 @@ describe('CreditoService', () => {
       expect(dados).toEqual(resposta);
     });
 
-    const req = httpMock.expectOne('/api/creditos/789');
-    expect(req.request.method).toBe('GET');
+    const req = httpMock.expectOne('/api/creditos/consulta');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ numeroNfse: '789' });
     req.flush(resposta);
   });
 

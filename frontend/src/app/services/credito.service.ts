@@ -12,7 +12,9 @@ export class CreditoService {
   constructor(private http: HttpClient) {}
 
   buscarPorNfse(numeroNfse: string): Observable<Credito[]> {
-    return this.http.get<Credito[]>(`${this.API_URL}/${numeroNfse}`);
+    return this.http.post<Credito[]>(`${this.API_URL}/consulta`, {
+      numeroNfse,
+    });
   }
 
   buscarPorNumeroCredito(numeroCredito: string): Observable<Credito> {
