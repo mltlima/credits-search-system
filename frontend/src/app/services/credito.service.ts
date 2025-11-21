@@ -7,7 +7,7 @@ import { Credito } from '../models/credito';
   providedIn: 'root',
 })
 export class CreditoService {
-  private readonly API_URL = 'http://127.0.0.1:8080/api/creditos';
+  private readonly API_URL = '/api/creditos';
 
   constructor(private http: HttpClient) {}
 

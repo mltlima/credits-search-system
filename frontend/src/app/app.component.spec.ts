@@ -1,10 +1,22 @@
 import { TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { of } from 'rxjs';
+
 import { AppComponent } from './app.component';
+import { CreditoService } from './services/credito.service';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
+    const serviceSpy = jasmine.createSpyObj('CreditoService', [
+      'buscarPorNfse',
+      'buscarPorNumeroCredito',
+    ]);
+    serviceSpy.buscarPorNfse.and.returnValue(of([]));
+    serviceSpy.buscarPorNumeroCredito.and.returnValue(of());
+
     await TestBed.configureTestingModule({
-      imports: [AppComponent],
+      imports: [AppComponent, NoopAnimationsModule],
+      providers: [{ provide: CreditoService, useValue: serviceSpy }],
     }).compileComponents();
   });
 
@@ -14,16 +26,10 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have the 'frontend' title`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('frontend');
-  });
-
-  it('should render title', () => {
+  it('should include consulta component', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
+    expect(compiled.querySelector('app-consulta-creditos')).toBeTruthy();
   });
 });
