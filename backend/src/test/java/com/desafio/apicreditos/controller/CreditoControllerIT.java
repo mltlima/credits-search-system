@@ -30,7 +30,7 @@ class CreditoControllerIT {
     @DisplayName("Deve retornar creditos por numero de NFSe")
     void deveListarCreditosPorNfse() throws Exception {
         mockMvc.perform(get("/api/creditos/{nfse}", "7891011")
-                        .accept(MediaType.APPLICATION_JSON))
+                .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].numeroNfse").value("7891011"))
@@ -41,8 +41,8 @@ class CreditoControllerIT {
     @DisplayName("Deve aceitar DTO de consulta com validacao")
     void deveConsultarViaDtoComValidacao() throws Exception {
         mockMvc.perform(post("/api/creditos/consulta")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"numeroNfse\":\"7891011\"}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"numeroNfse\":\"7891011\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].numeroNfse").value("7891011"));
@@ -52,8 +52,8 @@ class CreditoControllerIT {
     @DisplayName("Deve rejeitar DTO invalido")
     void deveRejeitarDtoInvalido() throws Exception {
         mockMvc.perform(post("/api/creditos/consulta")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"numeroNfse\":\"\"}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"numeroNfse\":\"\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.error").value("numeroNfse é obrigatório"));
@@ -63,7 +63,7 @@ class CreditoControllerIT {
     @DisplayName("Deve retornar credito especifico por numero")
     void deveBuscarCreditoPorNumero() throws Exception {
         mockMvc.perform(get("/api/creditos/credito/{numero}", "123456")
-                        .accept(MediaType.APPLICATION_JSON))
+                .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.numeroCredito").value("123456"))
                 .andExpect(jsonPath("$.valorIssqn").value(1500.75));
@@ -73,7 +73,7 @@ class CreditoControllerIT {
     @DisplayName("Deve retornar 404 quando credito nao encontrado")
     void deveRetornar404QuandoCreditoNaoExiste() throws Exception {
         mockMvc.perform(get("/api/creditos/credito/{numero}", "999999")
-                        .accept(MediaType.APPLICATION_JSON))
+                .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }

@@ -91,6 +91,10 @@ A API Backend estará rodando na porta `8080`, acessível apenas internamente pe
   - _Descrição:_ Endpoint legado para consulta direta por NFS-e.
 - **GET** `/api/creditos/credito/{numeroCredito}`
   - _Descrição:_ Retorna detalhes de um crédito específico.
+- **GET** `/actuator/health`
+  - _Descrição:_ Healthcheck básico para load balancers (responde `{"status":"UP"}` quando a API está saudável).
+- **GET** `/actuator/health/readiness` e `/actuator/health/liveness`
+  - _Descrição:_ Probes dedicadas para orquestradores (Kubernetes/Docker) definirem readiness/liveness individualmente.
 
 ---
 
